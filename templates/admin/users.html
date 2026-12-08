@@ -1,0 +1,11 @@
+{% extends "admin/_layout.html" %}
+{% from "macros.html" import pagination, csrf %}
+{% block title %}Users – {{ site_name }}{% endblock %}
+{% block admin_content %}
+<div class="dash-head"><h1>Users</h1></div>
+<div class="tabs"><a class="tab {{ 'is-active' if not role }}" href="{{ url_for('admin.users') }}">All</a>{% for r in roles %}<a class="tab {{ 'is-active' if role == r }}" href="{{ url_for('admin.users', role=r) }}">{{ r|capitalize }}</a>{% endfor %}</div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in page.items %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role|capitalize }}</td><td>{{ u.created_at|dt }}</td><td>{{ 'Active' if u.is_active else 'Disabled' }}</td>
+<td class="num">{% if u.role != 'admin' %}<form method="post" action="{{ url_for('admin.user_toggle', user_id=u.id) }}" data-confirm="{{ 'Disable' if u.is_active else 'Enable' }} this account?">{{ csrf() }}<button class="btn btn-outline btn-sm" type="submit">{{ 'Disable' if u.is_active else 'Enable' }}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{{ pagination(page, 'admin.users', {'role': role} if role else {}) }}
+{% endblock %}

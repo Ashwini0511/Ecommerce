@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ title }} – {{ site_name }}{% endblock %}
+{% block content %}
+<section class="container narrow error-page">
+  <p class="error-code">{{ code }}</p>
+  <h1>{{ title }}</h1>
+  <p class="lead">{{ message }}</p>
+  <p><a class="btn btn-primary" href="{{ url_for('main.home') }}">Back to home</a> <a class="btn btn-outline" href="{{ url_for('main.shop') }}">Browse the shop</a></p>
+</section>
+{% endblock %}

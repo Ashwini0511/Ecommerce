@@ -1,240 +1,115 @@
+{% from "macros.html" import icon, csrf %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}E-Commerce Hub{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }} – Handcrafted &amp; everyday pottery{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}A marketplace for ceramic, terracotta and handmade pottery from independent makers and studios across India.{% endblock %}">
+  <meta name="theme-color" content="#B85C38">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  {% block head %}{% endblock %}
 </head>
-<body>
-  <!-- NAVBAR -->
-  <nav>
-    <ul>
-      <li><a href="{{ url_for('home') }}"><i class="fas fa-house"></i> Home</a></li>
-      <li><a href="{{ url_for('shop') }}"><i class="fas fa-shop"></i> Shop</a></li>
-      <li><a href="{{ url_for('contact') }}"><i class="fas fa-envelope"></i> Contact</a></li>
-    </ul>
-    <div class="buttons">
-      <a href="{{ url_for('signup') }}"><button>SignUp</button></a>
-      <a href="{{ url_for('sign') }}"><button>Login</button></a>
-      <a href="{{ url_for('admin') }}"><button>Admin Login</button></a>
-      <a href="{{ url_for('seller') }}"><button>Sell With Us</button></a>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#main">Skip to content</a>
+
+{% block site_header %}
+<div class="announce"><div class="container">Handcrafted &amp; everyday pottery from independent makers across India</div></div>
+<header class="site-header">
+  <div class="container header-row">
+    <button class="icon-btn nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">{{ icon('menu', 24) }}</button>
+    <a class="brand" href="{{ url_for('main.home') }}" aria-label="{{ site_name }} home">
+      <svg class="brand-mark" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#B85C38"/><path d="M16 9h8v3c0 2 5 4 5 10 0 5-3.6 8-9 8s-9-3-9-8c0-6 5-8 5-10z" fill="#FBF7F1"/><ellipse cx="20" cy="9.5" rx="4" ry="1.3" fill="#F4EBDD"/></svg>
+      <span class="brand-name">{{ site_name }}</span>
+    </a>
+    <form class="search" action="{{ url_for('main.shop') }}" method="get" role="search">
+      <label class="sr-only" for="site-search">Search pottery</label>
+      <input id="site-search" class="search-input" type="search" name="q" value="{{ request.args.get('q', '') if request.endpoint == 'main.shop' else '' }}" placeholder="Search vases, mugs, planters…" maxlength="100" autocomplete="off">
+      <button class="search-btn" type="submit" aria-label="Search">{{ icon('search', 20) }}</button>
+    </form>
+    <nav class="header-actions" aria-label="Account">
+      {% if current_user.is_authenticated %}
+        <details class="user-menu">
+          <summary class="action-link">{{ icon('user', 22) }}<span class="action-label">{{ current_user.name.split()[0] }}</span>{{ icon('chevron-down', 14) }}</summary>
+          <div class="user-menu-panel">
+            {% if current_user.role == 'admin' %}<a href="{{ url_for('admin.dashboard') }}">Admin dashboard</a>
+            {% elif current_user.role == 'seller' %}<a href="{{ url_for('seller.dashboard') }}">Seller dashboard</a>
+            {% else %}<a href="{{ url_for('account.overview') }}">My account</a><a href="{{ url_for('account.orders') }}">My orders</a><a href="{{ url_for('account.addresses') }}">Addresses</a>{% endif %}
+            <form action="{{ url_for('auth.logout') }}" method="post">{{ csrf() }}<button type="submit" class="link-btn">Sign out</button></form>
+          </div>
+        </details>
+      {% else %}
+        <a class="action-link" href="{{ url_for('auth.login') }}">{{ icon('user', 22) }}<span class="action-label">Sign in</span></a>
+      {% endif %}
+      <a class="action-link cart-link" href="{{ url_for('cart.view') }}" aria-label="Cart, {{ cart_count }} item{{ '' if cart_count == 1 else 's' }}">{{ icon('cart', 22) }}<span class="action-label">Cart</span>{% if cart_count %}<span class="cart-count">{{ cart_count }}</span>{% endif %}</a>
+    </nav>
+  </div>
+  <nav class="category-bar" aria-label="Categories">
+    <div class="container category-row">
+      <details class="mega">
+        <summary class="mega-toggle">{{ icon('grid', 18) }} All categories {{ icon('chevron-down', 14) }}</summary>
+        <div class="mega-panel">
+          {% for c in nav_categories %}
+          <div class="mega-col">
+            <a class="mega-head" href="{{ url_for('main.shop', category=c.slug) }}">{{ c.name }}</a>
+            {% for child in c.children if child.is_active %}<a href="{{ url_for('main.shop', category=child.slug) }}">{{ child.name }}</a>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </details>
+      {% for c in nav_categories[:6] %}<a class="cat-link" href="{{ url_for('main.shop', category=c.slug) }}">{{ c.name }}</a>{% endfor %}
+      <a class="cat-link cat-sell" href="{{ url_for('auth.register_seller') }}">Sell with us</a>
     </div>
   </nav>
+</header>
+<div class="mobile-nav" id="mobile-nav" hidden>
+  <div class="mobile-nav-panel">
+    <div class="mobile-nav-head"><strong>Browse</strong><button class="icon-btn nav-close" type="button" aria-label="Close menu">{{ icon('x', 24) }}</button></div>
+    <a href="{{ url_for('main.shop') }}">All products</a>
+    {% for c in nav_categories %}
+      <a href="{{ url_for('main.shop', category=c.slug) }}">{{ c.name }}</a>
+      {% for child in c.children if child.is_active %}<a class="sub" href="{{ url_for('main.shop', category=child.slug) }}">{{ child.name }}</a>{% endfor %}
+    {% endfor %}
+    <hr>
+    <a href="{{ url_for('auth.register_seller') }}">Sell with us</a>
+    <a href="{{ url_for('main.about') }}">About</a>
+    <a href="{{ url_for('main.contact') }}">Contact</a>
+  </div>
+</div>
+{% endblock %}
 
-  <!-- MAIN CONTENT -->
-  <main>
-    {% block content %}
-        <!-- Hero Section -->
-  <section class="hero">
-    <h1>Discover Amazing <span class="gradient-text">Products Today</span></h1>
-    <p>Shop from thousands of premium products with fast delivery, secure payments, and exceptional customer service. Your perfect purchase is just a click away.</p>
-    <div class="cta-buttons">
-      <button class="btn btn-primary" onclick="location.href='/templates/shop.html';">Start Shopping →</button>
-      <button class="btn btn-dark" onclick="location.href='/templates/seller.html';">Become a Seller</button>
+{% include "partials/flash.html" %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+{% block site_footer %}
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <p class="brand-name">{{ site_name }}</p>
+      <p>A marketplace for ceramic, terracotta and handmade pottery from independent makers and studios.</p>
     </div>
-    <div class="stats">
-      <div><strong>50K+</strong><span>Happy Customers</span></div>
-      <div><strong>10K+</strong><span>Products</span></div>
-      <div><strong>99%</strong><span>Satisfaction Rate</span></div>
+    <div><h4>Shop</h4>
+      <a href="{{ url_for('main.shop') }}">All products</a>
+      {% for c in nav_categories[:5] %}<a href="{{ url_for('main.shop', category=c.slug) }}">{{ c.name }}</a>{% endfor %}
     </div>
-  </section>
-
-  <!-- Categories -->
-  <section class="category-section">
-    <h2>Shop by Category</h2>
-    <p>Explore our diverse range of products across all major categories</p>
-    
-    <div class="category-grid">
-      <div class="category-card">
-        <div class="icon electronics"><i class="fa-solid fa-mobile-screen-button"></i></div>
-        <h3>Electronics</h3>
-        <p>1,200+ items</p>
-      </div>
-      
-      <div class="category-card">
-        <div class="icon computers"><i class="fa-solid fa-laptop"></i></div>
-        <h3>Computers</h3>
-        <p>800+ items</p>
-      </div>
-      
-      <div class="category-card">
-        <div class="icon audio"><i class="fa-solid fa-headphones"></i></div>
-        <h3>Audio</h3>
-        <p>650+ items</p>
-      </div>
-      
-      <div class="category-card">
-        <div class="icon wearables"><i class="fa fa-watch-smart"></i></div>
-        <h3>Wearables</h3>
-        <p>400+ items</p>
-      </div>
-      
-      <div class="category-card">
-        <div class="icon cameras"><i class="fa-solid fa-camera"></i></div>
-        <h3>Cameras</h3>
-        <p>300+ items</p>
-      </div>
-      
-      <div class="category-card">
-        <div class="icon gaming"><i class="fa-solid fa-gamepad"></i></div>
-        <h3>Gaming</h3>
-        <p>900+ items</p>
-      </div>
-      
-      <div class="category-card">
-        <div class="icon fashion"><i class="fa-solid fa-shirt"></i></div>
-        <h3>Fashion</h3>
-        <p>2,100+ items</p>
-      </div>
-      
-      <div class="category-card">
-        <div class="icon home"><i class="fa-solid fa-house-chimney"></i></div>
-        <h3>Home & Garden</h3>
-        <p>750+ items</p>
-      </div>
+    <div><h4>Sell</h4>
+      <a href="{{ url_for('auth.register_seller') }}">Become a seller</a>
+      <a href="{{ url_for('auth.login') }}">Seller sign in</a>
     </div>
-  </section>
-
-  <!-- Featured Products -->
-  <section class="featured-products">
-    <h2>Featured Products</h2>
-    <p>Discover our hand-picked selection of premium products</p>
-    <div class="products-grid">
-      <div class="product-card">
-        <span>New</span><span>-25%</span>
-        <img src="/static/Assests/headphone.jpeg" alt="Premium Wireless Headphone" />
-        <p>AUDIO</p>
-        <p>Rating: <span class="fa fa-star checked"></span><span class="fa fa-star checked"></span><span class="fa fa-star checked"></span><span class="fa fa-star"></span><span class="fa fa-star"></span> (124)</p>
-        <p>$299 <del>$399</del></p>
-      </div>
-
-      <div class="product-card">
-        <span>New</span>
-        <img src="/static/Assests/watch.jpeg" alt="Smart Fitness Watch" />
-        <p>WEARABLES</p>
-        <p>Rating: <span class="fa fa-star checked"></span><span class="fa fa-star checked"></span><span class="fa fa-star checked"></span><span class="fa fa-star"></span><span class="fa fa-star"></span> (89)</p>
-        <p>$199</p>
-      </div>
-
-      <div class="product-card">
-        <span>New</span><span>-18%</span>
-        <img src="/static/Assests/camera.jpeg" alt="Professional Camera" />
-        <p>PHOTOGRAPHY</p>
-        <p>Rating: <span class="fa fa-star checked"></span><span class="fa fa-star checked"></span><span class="fa fa-star checked"></span><span class="fa fa-star"></span><span class="fa fa-star"></span> (67)</p>
-        <p>$899 <del>$1099</del></p>
-      </div>
-
-      <div class="product-card">
-        <span>New</span>
-        <img src="/static/Assests/laptop.jpeg" alt="Gaming Laptop" />
-        <p>COMPUTERS</p>
-        <p>Rating: <span class="fa fa-star checked"></span><span class="fa fa-star checked"></span><span class="fa fa-star checked"></span><span class="fa fa-star"></span><span class="fa fa-star"></span> (156)</p>
-        <p>$1269</p>
-      </div>
+    <div><h4>Help</h4>
+      <a href="{{ url_for('main.about') }}">About us</a>
+      <a href="{{ url_for('main.contact') }}">Contact</a>
+      <a href="{{ url_for('account.orders') }}">Track an order</a>
     </div>
-  </section>
-
-  <!-- Service Features -->
-  <section class="service-features">
-    <div>
-      <i class="fa fa-truck"></i>
-      <h3>Fast Shipping</h3>
-      <p>Free delivery on orders over $50. Get your products in 2–3 business days.</p>
-    </div>
-    <div>
-      <i class="fa fa-shield"></i>
-      <h3>Secure Payments</h3>
-      <p>Your payment information is secure with 256-bit SSL encryption.</p>
-    </div>
-    <div>
-      <i class="fa fa-user"></i>
-      <h3>24/7 Support</h3>
-      <p>Our customer support team is available 24/7 to help you.</p>
-    </div>
-  </section>
-
-  <!-- Customer Reviews -->
-  <section class="reviews">
-    <h2>What Our Customers Say</h2>
-    <p>
-      <span class="fa fa-star checked"></span><span class="fa fa-star checked"></span><span class="fa fa-star checked"></span><span class="fa fa-star"></span><span class="fa fa-star"></span>
-    </p>
-    <blockquote>"Lorem ipsum, dolor sit amet consectetur adipisicing elit. Debitis, ut."</blockquote>
-  </section>
-
-  <!-- Seller Invitation -->
-  <section class="join">
-    <h2>Ready to Start Selling?</h2>
-    <p>Join thousands of sellers already growing their business with E-Commerce Hub. Start your journey today and reach millions of customers.</p>
-    <button class="btn btn-primary" onclick="location.href='/templates/seller.html';">Become A Seller</button>
-    <button class="btn btn-dark">Learn More</button>
-  </section>
-
-  <!-- Newsletter -->
-  <section class="newsletter">
-    <h2>Stay Updated with Our Latest Offers</h2>
-    <p>Subscribe to our newsletter and never miss a deal</p>
-    <form>
-      <input type="email" placeholder="Enter your email" name="email" required />
-      <button type="submit">Subscribe</button>
-    </form>
-  </section>
-
-    {% endblock %}
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="footer container">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <h3>E-Commerce Hub</h3>
-        <p>Your trusted partner for premium products and exceptional shopping experience.</p>
-      </div>
-      <div class="socials">
-        <ul class="nav-links">
-          <li><a href="#"><i class="fab fa-facebook-f"></i></a></li>
-          <li><a href="#"><i class="fab fa-twitter"></i></a></li>
-          <li><a href="#"><i class="fab fa-instagram"></i></a></li>
-          <li><a href="#"><i class="fab fa-youtube"></i></a></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="footer-columns">
-      <div>
-        <h4>Quick Links</h4>
-        <p><a href="{{ url_for('home') }}">Home</a></p>
-        <p><a href="{{ url_for('shop') }}">Shop</a></p>
-        <p><a href="#">About Us</a></p>
-        <p><a href="{{ url_for('contact') }}">Contact</a></p>
-        <p><a href="#">FAQ</a></p>
-      </div>
-      <div>
-        <h4>Customer Service</h4>
-        <p><a href="#">My Account</a></p>
-        <p><a href="#">Order Tracking</a></p>
-        <p><a href="#">Shipping Info</a></p>
-        <p><a href="#">Returns</a></p>
-        <p><a href="#">Privacy Policy</a></p>
-      </div>
-      <div>
-        <h4>Contact Info</h4>
-        <p><a href="#">Location</a></p>
-        <p><a href="#">Phone Number</a></p>
-        <p><a href="#">Email</a></p>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p>Built with ❤️ by UCSI Interns</p>
-      <p>&copy; 2025 E-Commerce Hub. All rights reserved.</p>
-    </div>
-  </footer>
-
-  {% block scripts %}
-  <!-- Optional page-specific scripts -->
-  {% endblock %}
+  </div>
+  <div class="container footer-bottom"><p>&copy; {{ current_year }} {{ site_name }}. All rights reserved.</p></div>
+</footer>
+{% endblock %}
+<script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

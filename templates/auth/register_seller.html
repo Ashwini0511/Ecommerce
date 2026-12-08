@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import field, icon %}
+{% block title %}Become a seller – {{ site_name }}{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="auth-card wide">
+  <span class="eyebrow">Sell with us</span>
+  <h1>Open your pottery store</h1><p class="sub">Tell us about your studio. Our team reviews every application — you'll be able to list products as soon as you're approved.</p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <h3>Your store</h3>
+    <div class="form-grid">
+      <div class="full">{{ field(form.store_name) }}</div>
+      {{ field(form.city) }}{{ field(form.state) }}
+      {{ field(form.phone) }}{{ field(form.gst, hint='Optional. Required for GST invoicing.') }}
+      <div class="full">{{ field(form.description, placeholder='What do you make? How long have you been potting?') }}</div>
+    </div>
+    <h3>Your login</h3>
+    <div class="form-grid">
+      {{ field(form.name) }}{{ field(form.email) }}
+      {{ field(form.password, hint='At least 8 characters, with letters and numbers.') }}{{ field(form.confirm) }}
+    </div>
+    <button class="btn btn-primary btn-lg" type="submit">{{ icon('store', 18) }} Submit application</button>
+  </form>
+  <p class="auth-alt">Just want to shop? <a href="{{ url_for('auth.register') }}">Create a customer account</a></p>
+</div></div>
+{% endblock %}

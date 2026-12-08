@@ -1,0 +1,35 @@
+{% extends "seller/_layout.html" %}
+{% from "macros.html" import field, icon, status, csrf %}
+{% block title %}{{ product.name }} – {{ site_name }}{% endblock %}
+{% block seller_content %}
+<div class="dash-head"><div><a href="{{ url_for('seller.products') }}">&larr; Products</a><h1>{{ product.name }}</h1></div>
+  <div class="row">{{ status(product.status) }}{% if product.status == 'approved' %}<a class="btn btn-outline btn-sm" href="{{ url_for('main.product_detail', slug=product.slug) }}">View in shop</a>{% else %}<a class="btn btn-outline btn-sm" href="{{ url_for('main.product_detail', slug=product.slug) }}">Preview</a>{% endif %}</div></div>
+{% if product.status == 'rejected' %}<div class="alert alert-danger"><span><strong>Changes requested:</strong> {{ product.rejection_reason }}</span></div>{% endif %}
+{% if product.status in ('draft','rejected') %}
+<div class="alert alert-info"><span>This product isn't visible to shoppers yet.</span>
+  <form method="post" action="{{ url_for('seller.product_submit', product_id=product.id) }}">{{ csrf() }}<button class="btn btn-primary btn-sm" type="submit">Submit for approval</button></form></div>
+{% elif product.status == 'pending' %}<div class="alert alert-warning"><span>{{ icon('clock', 16) }} Awaiting review by our team.</span></div>{% endif %}
+
+<div class="card"><div class="card-title"><h2>Options &amp; stock</h2><a class="btn btn-primary btn-sm" href="{{ url_for('seller.variant_new', product_id=product.id) }}">{{ icon('plus', 14) }} Add option</a></div>
+  <p class="muted">Price and stock changes go live immediately.</p>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Option</th><th>SKU</th><th class="num">Price</th><th class="num">Stock</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for v in product.variants %}<tr><td><strong>{{ v.title }}</strong></td><td>{{ v.sku }}</td><td class="num">{{ v.price|inr }}</td>
+    <td class="num">{% if v.track_inventory %}<span class="badge badge-{{ 'danger' if v.stock_qty == 0 else ('warning' if v.is_low_stock else 'success') }}">{{ v.stock_qty }}</span>{% else %}made to order{% endif %}</td>
+    <td>{{ 'Available' if v.is_active else 'Hidden' }}</td><td class="num"><a href="{{ url_for('seller.variant_edit', variant_id=v.id) }}">Edit</a></td></tr>{% endfor %}
+  </tbody></table></div></div>
+
+<div class="card"><h2>Photos</h2>
+  <div class="image-grid">{% for im in product.images %}<div class="image-tile"><img src="{{ img_url(im.path) }}" alt="{{ im.alt_text or '' }}">
+    <div class="tile-actions">{% if im.is_primary %}<span class="badge badge-success">Main</span>{% else %}<form method="post" action="{{ url_for('seller.image_primary', image_id=im.id) }}">{{ csrf() }}<button class="link-btn" type="submit">Make main</button></form>{% endif %}
+    <form method="post" action="{{ url_for('seller.image_delete', image_id=im.id) }}" data-confirm="Delete this photo?">{{ csrf() }}<button class="link-btn" type="submit" aria-label="Delete photo">{{ icon('trash', 14) }}</button></form></div></div>{% endfor %}</div>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('seller.image_add', product_id=product.id) }}" style="margin-top:18px">{{ image_form.hidden_tag() }}
+    <div class="form-grid">{{ field(image_form.image) }}{{ field(image_form.alt_text) }}</div><button class="btn btn-outline" type="submit">{{ icon('plus', 16) }} Upload photo</button></form></div>
+
+<form class="card" method="post" novalidate><h2>Product details</h2>{{ form.hidden_tag() }}
+  {% if product.status == 'approved' %}<p class="alert alert-info">Editing the name, description, category, material or technique sends the product back for approval.</p>{% endif %}
+  <div class="form-grid"><div class="full">{{ field(form.name) }}</div>{{ field(form.category_id) }}{{ field(form.manufacturing_type) }}{{ field(form.material_id) }}{{ field(form.technique_id) }}
+  <div class="full">{{ field(form.description) }}</div></div>
+  <div class="form-grid three">{{ field(form.height_cm) }}{{ field(form.width_cm) }}{{ field(form.depth_cm) }}</div>{{ field(form.weight_g) }}{{ field(form.is_customisable) }}{{ field(form.is_available) }}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save details</button></div></form>
+{% if product.status != 'archived' %}<form method="post" action="{{ url_for('seller.product_archive', product_id=product.id) }}" data-confirm="Archive this product? It will be hidden from the shop.">{{ csrf() }}<button class="btn btn-ghost" type="submit" style="color:var(--danger)">Archive product</button></form>{% endif %}
+{% endblock %}

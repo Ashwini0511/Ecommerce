@@ -1,0 +1,11 @@
+{% extends "admin/_layout.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Materials &amp; colours – {{ site_name }}{% endblock %}
+{% block admin_content %}
+<div class="dash-head"><h1>Materials, techniques, colours &amp; finishes</h1><a class="btn btn-primary" href="{{ url_for('admin.attribute_form') }}">{{ icon('plus', 16) }} New option</a></div>
+<p class="muted">These lists feed the seller product forms and the shop filters.</p>
+{% for kind, terms in groups.items() %}
+<div class="card"><h2 style="text-transform:capitalize">{{ kind }}s</h2>
+  <div class="row">{% for t in terms %}<a class="chip" href="{{ url_for('admin.attribute_form', term_id=t.id) }}">{% if t.hex %}<span class="swatch" style="background:{{ t.hex }}"></span>{% endif %}{{ t.name }}{% if not t.is_active %} <span class="muted">(inactive)</span>{% endif %}</a>{% else %}<span class="muted">None yet</span>{% endfor %}</div></div>
+{% endfor %}
+{% endblock %}

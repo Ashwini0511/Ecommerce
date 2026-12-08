@@ -1,0 +1,23 @@
+{% extends "seller/_layout.html" %}
+{% from "macros.html" import icon, status, empty %}
+{% block title %}Seller dashboard – {{ site_name }}{% endblock %}
+{% block seller_content %}
+<div class="dash-head"><h1>Dashboard</h1>{% if profile.is_approved %}<a class="btn btn-primary" href="{{ url_for('seller.product_new') }}">{{ icon('plus', 16) }} New product</a>{% endif %}</div>
+{% if profile.status == 'pending' %}<div class="alert alert-warning">{{ icon('clock', 18) }}<span><strong>Your store is awaiting approval.</strong> Our team is reviewing your application — you'll get an email once it's done. You can update your store profile meanwhile.</span></div>
+{% elif profile.status == 'rejected' %}<div class="alert alert-danger"><span><strong>Your application wasn't approved.</strong> {{ profile.rejection_reason }}</span></div>
+{% elif profile.status == 'suspended' %}<div class="alert alert-danger"><span><strong>Your store is suspended.</strong> {{ profile.rejection_reason }}</span></div>{% endif %}
+<div class="stats">
+  <div class="stat"><span class="label">Sales (excl. cancelled)</span><span class="value-num">{{ sales_total|inr }}</span></div>
+  <div class="stat {{ 'attention' if open_items }}"><span class="label">Orders to process</span><span class="value-num">{{ open_items }}</span><br><a href="{{ url_for('seller.orders', status='placed') }}">View new orders</a></div>
+  <div class="stat"><span class="label">Live products</span><span class="value-num">{{ counts.get('approved', 0) }}</span></div>
+  <div class="stat {{ 'attention' if counts.get('pending') }}"><span class="label">Awaiting approval</span><span class="value-num">{{ counts.get('pending', 0) }}</span></div>
+  <div class="stat"><span class="label">Drafts / rejected</span><span class="value-num">{{ counts.get('draft', 0) + counts.get('rejected', 0) }}</span></div>
+</div>
+<div class="card"><div class="card-title"><h2>Recent order items</h2><a href="{{ url_for('seller.orders') }}">All orders</a></div>
+{% if recent %}<div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Item</th><th>Qty</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for i in recent %}<tr><td>{{ i.order.order_number }}<br><span class="muted">{{ i.order.created_at|dt }}</span></td><td>{{ i.product_name }}<br><span class="muted">{{ i.variant_title }}</span></td><td>{{ i.quantity }}</td><td>{{ status(i.fulfilment_status) }}</td><td class="num"><a href="{{ url_for('seller.order_item', item_id=i.id) }}">Manage</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ empty('No orders yet', 'Orders for your products will appear here.', 'inbox') }}{% endif %}</div>
+{% if low_stock %}<div class="card"><h2>Low stock</h2><div class="table-wrap"><table class="table"><thead><tr><th>Product</th><th>Variant</th><th class="num">Left</th><th></th></tr></thead><tbody>
+  {% for v in low_stock %}<tr><td>{{ v.product.name }}</td><td>{{ v.title }}</td><td class="num"><span class="badge badge-{{ 'danger' if v.stock_qty == 0 else 'warning' }}">{{ v.stock_qty }}</span></td><td class="num"><a href="{{ url_for('seller.variant_edit', variant_id=v.id) }}">Restock</a></td></tr>{% endfor %}
+</tbody></table></div></div>{% endif %}
+{% endblock %}

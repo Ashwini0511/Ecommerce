@@ -1,0 +1,15 @@
+{% extends "seller/_layout.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ 'Edit option' if variant else 'New option' }} – {{ site_name }}{% endblock %}
+{% block seller_content %}
+<div class="dash-head"><div><a href="{{ url_for('seller.product_edit', product_id=product.id) }}">&larr; {{ product.name }}</a><h1>{{ 'Edit option' if variant else 'Add an option' }}</h1></div></div>
+<form class="card" method="post" novalidate>{{ form.hidden_tag() }}
+  <div class="form-grid"><div class="full">{{ field(form.title, placeholder='e.g. Large / Cobalt Blue') }}</div>
+    {{ field(form.size_label) }}{{ field(form.design_label) }}{{ field(form.colour_id) }}{{ field(form.finish_id) }}
+    {{ field(form.price) }}{{ field(form.compare_at_price) }}{{ field(form.stock_qty) }}{{ field(form.low_stock_threshold) }}
+    <div class="full">{{ field(form.sku) }}</div></div>
+  <h3>Size &amp; weight</h3><p class="muted">Leave blank to use the product's values.</p>
+  <div class="form-grid three">{{ field(form.height_cm) }}{{ field(form.width_cm) }}{{ field(form.depth_cm) }}</div>{{ field(form.weight_g) }}
+  {{ field(form.track_inventory) }}{{ field(form.is_active) }}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save option</button><a class="btn btn-outline" href="{{ url_for('seller.product_edit', product_id=product.id) }}">Cancel</a></div></form>
+{% endblock %}

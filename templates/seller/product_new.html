@@ -1,0 +1,24 @@
+{% extends "seller/_layout.html" %}
+{% from "macros.html" import field %}
+{% block title %}New product – {{ site_name }}{% endblock %}
+{% block seller_content %}
+<div class="dash-head"><h1>New product</h1></div>
+<form method="post" enctype="multipart/form-data" novalidate class="stack">
+  {{ form.hidden_tag() }}
+  <div class="card"><h2>Basics</h2><div class="form-grid">
+    <div class="full">{{ field(form.name, placeholder='e.g. Slim Neck Ceramic Vase') }}</div>
+    {{ field(form.category_id) }}{{ field(form.manufacturing_type) }}
+    {{ field(form.material_id) }}{{ field(form.technique_id) }}
+    <div class="full">{{ field(form.description, hint='Describe the piece: size, glaze, care, what makes it special.') }}</div>
+  </div></div>
+  <div class="card"><h2>Photo</h2>{{ field(form.image, hint='JPG, PNG or WebP. You can add more photos after saving.') }}</div>
+  <div class="card"><h2>Price &amp; stock</h2><p class="muted">This creates your first option. You can add more sizes, colours and finishes after saving.</p><div class="form-grid">
+    {{ field(form.price) }}{{ field(form.compare_at_price) }}{{ field(form.stock_qty) }}{{ field(form.sku) }}
+    {{ field(form.size_label) }}{{ field(form.design_label) }}{{ field(form.colour_id) }}{{ field(form.finish_id) }}
+    <div class="full">{{ field(form.track_inventory) }}</div></div></div>
+  <div class="card"><h2>Size &amp; weight <span class="muted" style="font-weight:400;font-size:.9rem">(optional)</span></h2><div class="form-grid three">{{ field(form.height_cm) }}{{ field(form.width_cm) }}{{ field(form.depth_cm) }}</div>
+    {{ field(form.weight_g) }}{{ field(form.is_customisable) }}{{ field(form.is_available) }}</div>
+  <div class="form-actions"><button class="btn btn-primary btn-lg" type="submit" name="submit_for_review" value="1">Save &amp; submit for approval</button>
+    <button class="btn btn-outline btn-lg" type="submit">Save as draft</button></div>
+</form>
+{% endblock %}

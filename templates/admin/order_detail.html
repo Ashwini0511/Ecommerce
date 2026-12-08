@@ -1,0 +1,15 @@
+{% extends "admin/_layout.html" %}
+{% from "macros.html" import status, field %}
+{% block title %}Order {{ order.order_number }} – {{ site_name }}{% endblock %}
+{% block admin_content %}
+<div class="dash-head"><div><a href="{{ url_for('admin.orders') }}">&larr; Orders</a><h1>{{ order.order_number }}</h1></div>{{ status(order.status) }}</div>
+<div class="card"><dl class="kv"><dt>Customer</dt><dd>{{ order.customer.name }} · {{ order.customer.email }}</dd><dt>Ship to</dt><dd>{{ order.ship_name }}, {{ order.ship_address_one_line() }} · {{ order.ship_phone }}</dd>
+<dt>Payment</dt><dd>Cash on delivery · {{ order.payment_status|status_label }}</dd><dt>Placed</dt><dd>{{ order.created_at|dt('%d %b %Y, %H:%M') }} UTC</dd><dt>Total</dt><dd><strong>{{ order.total|inr }}</strong></dd></dl></div>
+{% for item in order.items %}
+<div class="card"><div class="card-title"><div><h3 style="margin:0">{{ item.product_name }}</h3><span class="muted">{{ item.variant_title }} · {{ item.sku }} · {{ item.seller.store_name }} · {{ item.quantity }} × {{ item.unit_price|inr }}</span></div>{{ status(item.fulfilment_status) }}</div>
+{% if item.tracking_number %}<p class="muted">{{ item.courier }} · {{ item.tracking_number }}</p>{% endif %}
+{% set f = forms[item.id] %}{% if f.status.choices %}
+<form method="post" novalidate>{{ f.hidden_tag() }}<input type="hidden" name="item_id" value="{{ item.id }}">
+  <div class="form-grid three">{{ field(f.status) }}{{ field(f.courier) }}{{ field(f.tracking_number) }}</div><button class="btn btn-outline btn-sm" type="submit">Update</button></form>{% endif %}</div>
+{% endfor %}
+{% endblock %}

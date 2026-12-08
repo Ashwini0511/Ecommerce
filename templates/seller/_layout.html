@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block content %}
+{% set ep = request.endpoint %}
+<div class="container dash">
+  <aside class="dash-nav" aria-label="Seller menu">
+    <div class="who"><strong>{{ current_user.seller_profile.store_name }}</strong><span>{{ current_user.seller_profile.status|status_label }}</span></div>
+    <a href="{{ url_for('seller.dashboard') }}" class="{{ 'is-active' if ep == 'seller.dashboard' }}">{{ icon('grid', 18) }} Dashboard</a>
+    <a href="{{ url_for('seller.products') }}" class="{{ 'is-active' if ep in ('seller.products','seller.product_new','seller.product_edit','seller.variant_new','seller.variant_edit') }}">{{ icon('package', 18) }} Products</a>
+    <a href="{{ url_for('seller.orders') }}" class="{{ 'is-active' if ep in ('seller.orders','seller.order_item') }}">{{ icon('inbox', 18) }} Orders</a>
+    <a href="{{ url_for('seller.edit_profile') }}" class="{{ 'is-active' if ep == 'seller.edit_profile' }}">{{ icon('store', 18) }} Store profile</a>
+    <a href="{{ url_for('main.home') }}">{{ icon('arrow-right', 18) }} View shop</a>
+  </aside>
+  <div>{% block seller_content %}{% endblock %}</div>
+</div>
+{% endblock %}

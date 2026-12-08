@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}About – {{ site_name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container narrow">
+  <span class="eyebrow">About us</span>
+  <h1>A home for pottery and the people who make it</h1>
+  <p class="lead">{{ site_name }} is a marketplace that brings independent potters, artisans and pottery businesses together in one place — so customers can find ceramic, terracotta and handmade pieces for the kitchen, garden and home.</p>
+</div></section>
+<section class="section section-white"><div class="container"><div class="about-grid">
+  <div class="card"><h3>{{ icon('hand', 22) }} For customers</h3><p class="muted">Browse by category, material and colour, choose the size and finish you like, and track your order through to delivery.</p></div>
+  <div class="card"><h3>{{ icon('store', 22) }} For sellers</h3><p class="muted">Open a store, list products with variants and stock, and manage your orders from your own dashboard.</p></div>
+  <div class="card"><h3>{{ icon('shield', 22) }} Quality control</h3><p class="muted">Sellers and products are reviewed by our team before they go live in the shop.</p></div>
+</div></div></section>
+<section class="section"><div class="container center"><a class="btn btn-primary btn-lg" href="{{ url_for('main.shop') }}">Start shopping</a></div></section>
+{% endblock %}

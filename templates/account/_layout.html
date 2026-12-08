@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf %}
+{% block content %}
+<div class="container dash">
+  <aside class="dash-nav" aria-label="Account">
+    <div class="who"><strong>{{ current_user.name }}</strong><span>{{ current_user.email }}</span></div>
+    <a href="{{ url_for('account.overview') }}" class="{{ 'is-active' if request.endpoint == 'account.overview' }}">{{ icon('user', 18) }} Overview</a>
+    <a href="{{ url_for('account.orders') }}" class="{{ 'is-active' if request.endpoint in ('account.orders','account.order_detail') }}">{{ icon('package', 18) }} My orders</a>
+    <a href="{{ url_for('account.addresses') }}" class="{{ 'is-active' if request.endpoint in ('account.addresses','account.address_new','account.address_edit') }}">{{ icon('pin', 18) }} Addresses</a>
+    <a href="{{ url_for('account.profile') }}" class="{{ 'is-active' if request.endpoint == 'account.profile' }}">{{ icon('lock', 18) }} Profile &amp; password</a>
+  </aside>
+  <div>{% block account_content %}{% endblock %}</div>
+</div>
+{% endblock %}

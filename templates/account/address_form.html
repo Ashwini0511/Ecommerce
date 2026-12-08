@@ -1,0 +1,16 @@
+{% extends "account/_layout.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ title }} – {{ site_name }}{% endblock %}
+{% block account_content %}
+<div class="dash-head"><h1>{{ title }}</h1></div>
+<form class="card" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-grid">
+    {{ field(form.full_name) }}{{ field(form.phone) }}
+    <div class="full">{{ field(form.line1) }}</div><div class="full">{{ field(form.line2) }}</div>
+    {{ field(form.city) }}{{ field(form.state) }}{{ field(form.pincode) }}
+  </div>
+  {{ field(form.is_default) }}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save address</button><a class="btn btn-outline" href="{{ url_for('account.addresses') }}">Cancel</a></div>
+</form>
+{% endblock %}

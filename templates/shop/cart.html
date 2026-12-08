@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, csrf, empty %}
+{% block title %}Your cart – {{ site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section-tight"><h1>Your cart</h1></div>
+  {% if lines %}
+  <div class="cart-layout">
+    <div class="card">
+      {% for l in lines %}
+      {% set im = l.product.primary_image %}
+      <div class="cart-line">
+        <a href="{{ url_for('main.product_detail', slug=l.product.slug) }}"><img src="{{ img_url(im.path if im else None) }}" alt="{{ l.product.name }}"></a>
+        <div>
+          <h3><a href="{{ url_for('main.product_detail', slug=l.product.slug) }}">{{ l.product.name }}</a></h3>
+          <p class="meta">{{ l.variant.title }} · {{ l.product.seller.store_name }} · {{ l.unit_price|inr }} each</p>
+          <div class="line-actions">
+            <form method="post" action="{{ url_for('cart.update') }}" class="row" style="gap:6px">{{ csrf() }}<input type="hidden" name="variant_id" value="{{ l.variant.id }}">
+              <div class="qty"><button type="button" data-step="-1" aria-label="Decrease">&minus;</button><input name="qty" type="number" value="{{ l.qty }}" min="0" max="{{ l.variant.max_orderable or 1 }}" aria-label="Quantity"><button type="button" data-step="1" aria-label="Increase">+</button></div>
+              <button class="btn btn-outline btn-sm" type="submit">Update</button></form>
+            <form method="post" action="{{ url_for('cart.remove') }}">{{ csrf() }}<input type="hidden" name="variant_id" value="{{ l.variant.id }}"><button class="link-btn" type="submit">{{ icon('trash', 14) }} Remove</button></form>
+          </div>
+          {% if l.issue %}<p class="line-issue">{{ icon('alert', 14) }} {{ l.issue }} — please update or remove this item.</p>{% endif %}
+        </div>
+        <div class="line-total">{{ l.line_total|inr }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <aside class="card summary"><h2>Order summary</h2>
+      <dl><div><dt>Subtotal</dt><dd>{{ totals.subtotal|inr }}</dd></div><div><dt>Shipping</dt><dd>{{ totals.shipping|inr if totals.shipping else 'Free' }}</dd></div><div class="total"><dt>Total</dt><dd>{{ totals.total|inr }}</dd></div></dl>
+      {% if totals.has_issues %}<p class="alert alert-danger">Fix the highlighted items to continue.</p>{% endif %}
+      <a class="btn btn-primary btn-block btn-lg {{ 'is-disabled' if totals.has_issues }}" href="{{ url_for('cart.checkout') }}">Checkout {{ icon('arrow-right', 18) }}</a>
+      <p class="center" style="margin:14px 0 0"><a href="{{ url_for('main.shop') }}">Continue shopping</a></p>
+    </aside>
+  </div>
+  {% else %}
+  <div style="padding-bottom:64px">{% call empty('Your cart is empty', 'Browse the shop and add something you love.', 'cart') %}<a class="btn btn-primary" href="{{ url_for('main.shop') }}">Start shopping</a>{% endcall %}</div>
+  {% endif %}
+</div>
+{% endblock %}

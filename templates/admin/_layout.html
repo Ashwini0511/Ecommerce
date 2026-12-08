@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block content %}
+{% set ep = request.endpoint %}
+<div class="container dash">
+  <aside class="dash-nav" aria-label="Admin menu">
+    <div class="who"><strong>Administration</strong><span>{{ current_user.email }}</span></div>
+    <a href="{{ url_for('admin.dashboard') }}" class="{{ 'is-active' if ep == 'admin.dashboard' }}">{{ icon('grid', 18) }} Overview</a>
+    <div class="group">Marketplace</div>
+    <a href="{{ url_for('admin.sellers') }}" class="{{ 'is-active' if ep == 'admin.sellers' }}">{{ icon('store', 18) }} Sellers</a>
+    <a href="{{ url_for('admin.products') }}" class="{{ 'is-active' if ep in ('admin.products','admin.product_review') }}">{{ icon('package', 18) }} Products</a>
+    <a href="{{ url_for('admin.categories') }}" class="{{ 'is-active' if ep in ('admin.categories','admin.category_form') }}">{{ icon('layers', 18) }} Categories</a>
+    <a href="{{ url_for('admin.attributes') }}" class="{{ 'is-active' if ep in ('admin.attributes','admin.attribute_form') }}">{{ icon('tag', 18) }} Materials &amp; colours</a>
+    <div class="group">Sales</div>
+    <a href="{{ url_for('admin.orders') }}" class="{{ 'is-active' if ep in ('admin.orders','admin.order_detail') }}">{{ icon('inbox', 18) }} Orders</a>
+    <a href="{{ url_for('admin.users') }}" class="{{ 'is-active' if ep == 'admin.users' }}">{{ icon('users', 18) }} Users</a>
+    <a href="{{ url_for('admin.messages') }}" class="{{ 'is-active' if ep == 'admin.messages' }}">{{ icon('message', 18) }} Messages</a>
+  </aside>
+  <div>{% block admin_content %}{% endblock %}</div>
+</div>
+{% endblock %}

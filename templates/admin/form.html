@@ -1,0 +1,9 @@
+{% extends "admin/_layout.html" %}
+{% from "macros.html" import field %}
+{% block title %}{{ title }} – {{ site_name }}{% endblock %}
+{% block admin_content %}
+<div class="dash-head"><h1>{{ title }}</h1></div>
+<form class="card" method="post" novalidate>{{ form.hidden_tag() }}
+  {% for f in form if f.widget.input_type != 'hidden' %}{{ field(f) }}{% endfor %}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-outline" href="{{ back }}">Cancel</a></div></form>
+{% endblock %}

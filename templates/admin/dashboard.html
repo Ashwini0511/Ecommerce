@@ -1,0 +1,21 @@
+{% extends "admin/_layout.html" %}
+{% from "macros.html" import status %}
+{% block title %}Admin – {{ site_name }}{% endblock %}
+{% block admin_content %}
+<div class="dash-head"><h1>Overview</h1></div>
+<div class="stats">
+  <div class="stat {{ 'attention' if stats.pending_sellers }}"><span class="label">Sellers awaiting approval</span><span class="value-num">{{ stats.pending_sellers }}</span><br><a href="{{ url_for('admin.sellers') }}">Review</a></div>
+  <div class="stat {{ 'attention' if stats.pending_products }}"><span class="label">Products awaiting approval</span><span class="value-num">{{ stats.pending_products }}</span><br><a href="{{ url_for('admin.products') }}">Review</a></div>
+  <div class="stat"><span class="label">Live products</span><span class="value-num">{{ stats.live_products }}</span></div>
+  <div class="stat"><span class="label">Orders</span><span class="value-num">{{ stats.orders }}</span></div>
+  <div class="stat"><span class="label">Gross sales</span><span class="value-num">{{ stats.sales|inr }}</span></div>
+  <div class="stat"><span class="label">Customers</span><span class="value-num">{{ stats.customers }}</span></div>
+  <div class="stat {{ 'attention' if stats.low_stock }}"><span class="label">Low / out of stock options</span><span class="value-num">{{ stats.low_stock }}</span></div>
+  <div class="stat {{ 'attention' if stats.unread }}"><span class="label">Unread messages</span><span class="value-num">{{ stats.unread }}</span><br><a href="{{ url_for('admin.messages') }}">Open</a></div>
+</div>
+<div class="card"><div class="card-title"><h2>Recent orders</h2><a href="{{ url_for('admin.orders') }}">All orders</a></div>
+{% if recent %}<div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>
+{% for o in recent %}<tr><td><a href="{{ url_for('admin.order_detail', number=o.order_number) }}">{{ o.order_number }}</a></td><td>{{ o.customer.name }}</td><td>{{ o.created_at|dt }}</td><td>{{ status(o.status) }}</td><td class="num">{{ o.total|inr }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="muted">No orders yet.</p>{% endif %}</div>
+<p class="muted" style="margin-top:18px">Commission rules, refunds and online payments (Razorpay) are planned next and are not part of this release.</p>
+{% endblock %}

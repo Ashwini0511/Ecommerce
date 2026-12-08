@@ -1,0 +1,11 @@
+{% extends "account/_layout.html" %}
+{% from "macros.html" import field %}
+{% block title %}Profile – {{ site_name }}{% endblock %}
+{% block account_content %}
+<div class="dash-head"><h1>Profile &amp; password</h1></div>
+<form class="card" method="post" novalidate><h2>Your details</h2>{{ profile_form.hidden_tag() }}
+  <div class="form-grid">{{ field(profile_form.name) }}{{ field(profile_form.phone) }}</div>
+  <p class="muted">Email: {{ current_user.email }}</p><button class="btn btn-primary" type="submit">Save changes</button></form>
+<form class="card" method="post" novalidate><h2>Change password</h2>{{ pw_form.hidden_tag() }}
+  {{ field(pw_form.current) }}<div class="form-grid">{{ field(pw_form.password) }}{{ field(pw_form.confirm) }}</div><button class="btn btn-primary" type="submit">Update password</button></form>
+{% endblock %}

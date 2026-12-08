@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, field %}
+{% block title %}Checkout – {{ site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section-tight"><h1>Checkout</h1></div>
+  <form method="post" class="cart-layout" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="stack">
+      <div class="card"><div class="card-title"><h2>1. Delivery address</h2><a href="{{ url_for('account.address_new', next=url_for('cart.checkout')) }}">+ Add new</a></div>
+        {% for a in addresses %}
+        <label class="address-option"><input type="radio" name="address_id" value="{{ a.id }}" {{ 'checked' if form.address_id.data == a.id }}>
+          <div><strong>{{ a.full_name }}</strong> {% if a.is_default %}<span class="badge badge-success">Default</span>{% endif %}<p>{{ a.one_line() }}<br>{{ a.phone }}</p></div></label>
+        {% endfor %}
+        {% for e in form.address_id.errors %}<p class="error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="card"><h2>2. Payment</h2>
+        <div class="pay-box"><strong>Cash on delivery</strong><br><span class="muted">Pay when your order arrives. Online payment (UPI, cards, netbanking) will be added soon.</span></div></div>
+      <div class="card"><h2>3. Note to seller <span class="muted" style="font-weight:400;font-size:.9rem">(optional)</span></h2>
+        {{ field(form.note, placeholder='Anything the seller should know — e.g. a name to engrave on a customised piece.') }}</div>
+    </div>
+    <aside class="card summary"><h2>Your order</h2>
+      {% for l in lines %}<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:10px;font-size:.92rem"><span>{{ l.qty }} × {{ l.product.name }}<br><span class="muted">{{ l.variant.title }}</span></span><strong>{{ l.line_total|inr }}</strong></div>{% endfor %}
+      <hr><dl><div><dt>Subtotal</dt><dd>{{ totals.subtotal|inr }}</dd></div><div><dt>Shipping</dt><dd>{{ totals.shipping|inr if totals.shipping else 'Free' }}</dd></div><div class="total"><dt>Total</dt><dd>{{ totals.total|inr }}</dd></div></dl>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">{{ icon('lock', 18) }} Place order</button>
+      <p class="muted center" style="font-size:.82rem;margin:12px 0 0">By placing your order you agree to receive order updates by email.</p>
+    </aside>
+  </form>
+</div>
+{% endblock %}

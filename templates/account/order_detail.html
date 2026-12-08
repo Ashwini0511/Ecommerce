@@ -1,0 +1,32 @@
+{% extends "account/_layout.html" %}
+{% from "macros.html" import status, csrf %}
+{% block title %}Order {{ order.order_number }} – {{ site_name }}{% endblock %}
+{% block account_content %}
+{% set steps = ['placed','confirmed','packed','shipped','delivered'] %}
+<div class="dash-head"><div><a href="{{ url_for('account.orders') }}">&larr; All orders</a><h1>Order {{ order.order_number }}</h1></div>{{ status(order.status) }}</div>
+<div class="stack">
+{% for item in order.items %}
+  <div class="card">
+    <div class="cart-line" style="border:0;padding:0">
+      <img src="{{ img_url(item.image_path) }}" alt="">
+      <div><h3><a href="{{ url_for('main.product_detail', slug=item.product.slug) }}">{{ item.product_name }}</a></h3>
+        <p class="meta">{{ item.variant_title }} · SKU {{ item.sku }} · Sold by {{ item.seller.store_name }}</p>
+        <p style="margin:0">{{ item.quantity }} × {{ item.unit_price|inr }}</p></div>
+      <div class="line-total">{{ item.line_total|inr }}</div>
+    </div>
+    {% if item.fulfilment_status != 'cancelled' %}
+    {% set idx = steps.index(item.fulfilment_status) %}
+    <ol class="timeline" aria-label="Item progress">{% for s in steps %}<li class="{{ 'done' if loop.index0 <= idx }}">{{ s|status_label }}</li>{% endfor %}</ol>
+    {% if item.tracking_number %}<p class="muted" style="margin:10px 0 0">{{ item.courier }} · Tracking <strong>{{ item.tracking_number }}</strong></p>{% endif %}
+    {% else %}<p style="margin-top:10px">{{ status('cancelled') }}</p>{% endif %}
+  </div>
+{% endfor %}
+<div class="card"><div class="form-grid">
+  <div><h3>Delivery address</h3><p class="muted">{{ order.ship_name }}<br>{{ order.ship_address_one_line() }}<br>{{ order.ship_phone }}</p></div>
+  <div><h3>Payment</h3><p class="muted">Cash on delivery · {{ order.payment_status|status_label }}</p>
+    <dl class="kv" style="grid-template-columns:100px 1fr"><dt>Subtotal</dt><dd>{{ order.subtotal|inr }}</dd><dt>Shipping</dt><dd>{{ order.shipping_fee|inr if order.shipping_fee else 'Free' }}</dd><dt><strong>Total</strong></dt><dd><strong>{{ order.total|inr }}</strong></dd></dl></div>
+</div>
+{% if order.customer_note %}<hr><p class="muted"><strong>Your note:</strong> {{ order.customer_note }}</p>{% endif %}</div>
+{% if order.can_cancel %}<form method="post" action="{{ url_for('account.cancel_order', number=order.order_number) }}" data-confirm="Cancel this order? Items will be returned to stock.">{{ csrf() }}<button class="btn btn-outline" type="submit">Cancel order</button></form>{% endif %}
+</div>
+{% endblock %}

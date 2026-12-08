@@ -1,0 +1,9 @@
+{% extends "admin/_layout.html" %}
+{% from "macros.html" import status, pagination, empty %}
+{% block title %}Orders – {{ site_name }}{% endblock %}
+{% block admin_content %}
+<div class="dash-head"><h1>Orders</h1><form method="get" class="row"><input class="input" style="width:240px" name="q" value="{{ q }}" placeholder="Search order number" aria-label="Search order number"><button class="btn btn-outline" type="submit">Search</button></form></div>
+{% if page.items %}<div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Items</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>
+{% for o in page.items %}<tr><td><a href="{{ url_for('admin.order_detail', number=o.order_number) }}"><strong>{{ o.order_number }}</strong></a></td><td>{{ o.customer.name }}<br><span class="muted">{{ o.customer.email }}</span></td><td>{{ o.created_at|dt }}</td><td>{{ o.items|length }}</td><td>{{ status(o.status) }}</td><td class="num">{{ o.total|inr }}</td></tr>{% endfor %}</tbody></table></div>
+{{ pagination(page, 'admin.orders', {'q': q} if q else {}) }}{% else %}{{ empty('No orders found', '', 'inbox') }}{% endif %}
+{% endblock %}

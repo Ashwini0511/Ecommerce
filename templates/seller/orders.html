@@ -1,0 +1,11 @@
+{% extends "seller/_layout.html" %}
+{% from "macros.html" import status, pagination, empty %}
+{% block title %}Orders – {{ site_name }}{% endblock %}
+{% block seller_content %}
+<div class="dash-head"><h1>Orders</h1></div>
+<div class="tabs"><a class="tab {{ 'is-active' if not status }}" href="{{ url_for('seller.orders') }}">All</a>{% for s in statuses %}<a class="tab {{ 'is-active' if status == s }}" href="{{ url_for('seller.orders', status=s) }}">{{ s|status_label }}</a>{% endfor %}</div>
+{% if page.items %}<div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Item</th><th>Ship to</th><th>Qty</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>
+{% for i in page.items %}<tr><td>{{ i.order.order_number }}<br><span class="muted">{{ i.order.created_at|dt }}</span></td><td>{{ i.product_name }}<br><span class="muted">{{ i.variant_title }} · {{ i.sku }}</span></td><td>{{ i.order.ship_name }}<br><span class="muted">{{ i.order.ship_city }}, {{ i.order.ship_state }}</span></td><td>{{ i.quantity }}</td><td class="num">{{ i.line_total|inr }}</td><td>{{ status(i.fulfilment_status) }}</td><td class="num"><a class="btn btn-outline btn-sm" href="{{ url_for('seller.order_item', item_id=i.id) }}">Manage</a></td></tr>{% endfor %}
+</tbody></table></div>{{ pagination(page, 'seller.orders', {'status': status} if status else {}) }}
+{% else %}{{ empty('No orders found', '', 'inbox') }}{% endif %}
+{% endblock %}

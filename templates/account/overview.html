@@ -1,0 +1,12 @@
+{% extends "account/_layout.html" %}
+{% from "macros.html" import status, empty %}
+{% block title %}My account – {{ site_name }}{% endblock %}
+{% block account_content %}
+<div class="dash-head"><h1>Hello, {{ current_user.name.split()[0] }}</h1><a class="btn btn-outline" href="{{ url_for('main.shop') }}">Continue shopping</a></div>
+<div class="card"><div class="card-title"><h2>Recent orders</h2><a href="{{ url_for('account.orders') }}">View all</a></div>
+  {% if recent %}<div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Date</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>
+    {% for o in recent %}<tr><td><a href="{{ url_for('account.order_detail', number=o.order_number) }}">{{ o.order_number }}</a></td><td>{{ o.created_at|dt }}</td><td>{{ status(o.status) }}</td><td class="num">{{ o.total|inr }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}{{ empty('No orders yet', 'When you place an order it will show up here.') }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "admin/_layout.html" %}
+{% from "macros.html" import status as status_badge, pagination, empty, csrf %}
+{% block title %}Sellers – {{ site_name }}{% endblock %}
+{% block admin_content %}
+<div class="dash-head"><h1>Sellers</h1></div>
+<div class="tabs">{% for s in ['pending','approved','rejected','suspended','all'] %}<a class="tab {{ 'is-active' if status == s }}" href="{{ url_for('admin.sellers', status=s) }}">{{ s|capitalize }}</a>{% endfor %}</div>
+{% if page.items %}<div class="stack">{% for s in page.items %}
+<div class="card"><div class="card-title"><div><h3 style="margin:0">{{ s.store_name }}</h3><span class="muted">{{ s.owner_name }} · {{ s.user.email }} · {{ s.phone }}</span></div>{{ status_badge(s.status) }}</div>
+  <dl class="kv"><dt>Location</dt><dd>{{ s.city }}, {{ s.state }}</dd><dt>GSTIN</dt><dd>{{ s.gst or '—' }}</dd><dt>Applied</dt><dd>{{ s.created_at|dt }}</dd><dt>About</dt><dd>{{ s.description or '—' }}</dd>{% if s.rejection_reason %}<dt>Reason</dt><dd>{{ s.rejection_reason }}</dd>{% endif %}</dl>
+  <div class="row" style="margin-top:16px">
+    {% if s.status in ('pending','rejected') %}<form method="post" action="{{ url_for('admin.seller_action', seller_id=s.id, action='approve') }}">{{ csrf() }}<button class="btn btn-primary btn-sm" type="submit">Approve</button></form>{% endif %}
+    {% if s.status == 'suspended' %}<form method="post" action="{{ url_for('admin.seller_action', seller_id=s.id, action='reinstate') }}">{{ csrf() }}<button class="btn btn-primary btn-sm" type="submit">Reinstate</button></form>{% endif %}
+    {% if s.status in ('pending','approved') %}
+    <form method="post" action="{{ url_for('admin.seller_action', seller_id=s.id, action='reject' if s.status == 'pending' else 'suspend') }}" class="row">{{ csrf() }}
+      <input class="input" style="width:260px" name="reason" placeholder="Reason (required)" aria-label="Reason" required minlength="5"><button class="btn btn-outline btn-sm" type="submit">{{ 'Reject' if s.status == 'pending' else 'Suspend' }}</button></form>{% endif %}
+  </div></div>{% endfor %}</div>
+{{ pagination(page, 'admin.sellers', {'status': status}) }}
+{% else %}{{ empty('No sellers in this view', '', 'store') }}{% endif %}
+{% endblock %}

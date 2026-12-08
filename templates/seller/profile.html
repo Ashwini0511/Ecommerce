@@ -1,0 +1,11 @@
+{% extends "seller/_layout.html" %}
+{% from "macros.html" import field %}
+{% block title %}Store profile – {{ site_name }}{% endblock %}
+{% block seller_content %}
+<div class="dash-head"><h1>Store profile</h1></div>
+<form class="card" method="post" novalidate>{{ form.hidden_tag() }}
+  <div class="form-grid"><div class="full">{{ field(form.store_name) }}</div>{{ field(form.city) }}{{ field(form.state) }}{{ field(form.phone) }}
+  <div class="full">{{ field(form.description) }}</div></div>
+  <p class="muted">GSTIN: {{ profile.gst or 'not provided' }} · Contact support to change it.</p>
+  <button class="btn btn-primary" type="submit">Save profile</button></form>
+{% endblock %}

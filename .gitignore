@@ -22,3 +22,17 @@ instance/
 
 # Logs
 *.log
+
+# Added in Phase 0
+.venv/
+.env
+.env.*
+!.env.example
+static/Uploads/
+backups/
+*.sql
+*.sql.gz
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/

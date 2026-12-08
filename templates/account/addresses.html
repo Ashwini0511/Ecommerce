@@ -1,0 +1,13 @@
+{% extends "account/_layout.html" %}
+{% from "macros.html" import icon, csrf, empty %}
+{% block title %}Addresses – {{ site_name }}{% endblock %}
+{% block account_content %}
+<div class="dash-head"><h1>Delivery addresses</h1><a class="btn btn-primary" href="{{ url_for('account.address_new') }}">{{ icon('plus', 16) }} Add address</a></div>
+{% if addresses %}<div class="stack">{% for a in addresses %}
+  <div class="card"><div class="card-title"><h3>{{ a.full_name }} {% if a.is_default %}<span class="badge badge-success">Default</span>{% endif %}</h3>
+    <div class="row"><a class="btn btn-outline btn-sm" href="{{ url_for('account.address_edit', address_id=a.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('account.address_delete', address_id=a.id) }}" data-confirm="Remove this address?">{{ csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Remove</button></form></div></div>
+    <p class="muted" style="margin:0">{{ a.one_line() }}<br>{{ a.phone }}</p></div>
+{% endfor %}</div>
+{% else %}{{ empty('No saved addresses', 'Add an address to speed up checkout.', 'pin') }}{% endif %}
+{% endblock %}

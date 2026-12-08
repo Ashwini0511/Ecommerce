@@ -1,0 +1,11 @@
+{% extends "admin/_layout.html" %}
+{% from "macros.html" import pagination, csrf, empty %}
+{% block title %}Messages – {{ site_name }}{% endblock %}
+{% block admin_content %}
+<div class="dash-head"><h1>Contact messages</h1></div>
+{% if page.items %}<div class="stack">{% for m in page.items %}
+<div class="card"><div class="card-title"><div><h3 style="margin:0">{{ m.subject }}</h3><span class="muted">{{ m.name }} &lt;{{ m.email }}&gt; · {{ m.created_at|dt('%d %b %Y, %H:%M') }}</span></div>
+  {% if not m.is_read %}<form method="post" action="{{ url_for('admin.message_read', message_id=m.id) }}">{{ csrf() }}<button class="btn btn-outline btn-sm" type="submit">Mark read</button></form>{% else %}<span class="badge">Read</span>{% endif %}</div>
+  <p class="prose" style="margin:0">{{ m.message }}</p></div>{% endfor %}</div>{{ pagination(page, 'admin.messages') }}
+{% else %}{{ empty('No messages', '', 'message') }}{% endif %}
+{% endblock %}

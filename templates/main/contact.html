@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, field, csrf %}
+{% block title %}Contact – {{ site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section-tight"><span class="eyebrow">Get in touch</span><h1>Contact us</h1><p class="lead">Questions about an order, a product or selling with us? Send us a message and we'll reply by email.</p></div>
+  <div class="contact-grid">
+    <form class="card" method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-grid">{{ field(form.name) }}{{ field(form.email) }}<div class="full">{{ field(form.subject) }}</div><div class="full">{{ field(form.message) }}</div></div>
+      <button class="btn btn-primary" type="submit">{{ icon('mail', 18) }} Send message</button>
+    </form>
+    <aside class="card"><h3>Other ways to reach us</h3>
+      <p class="muted">{{ icon('mail', 16) }} {{ config.SUPPORT_EMAIL }}</p>
+      <p class="muted">For order issues, please include your order number.</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Order placed – {{ site_name }}{% endblock %}
+{% block content %}
+<section class="container narrow center" style="padding:64px 20px">
+  <div class="success-mark">{{ icon('check', 36) }}</div>
+  <h1>Thank you, {{ current_user.name.split()[0] }}!</h1>
+  <p class="lead">Your order <strong>{{ order.order_number }}</strong> has been placed. We've emailed you a confirmation.</p>
+  <div class="card" style="text-align:left;margin:28px 0">
+    {% for i in order.items %}<div class="row" style="justify-content:space-between;margin-bottom:8px"><span>{{ i.quantity }} × {{ i.product_name }} <span class="muted">({{ i.variant_title }})</span></span><strong>{{ i.line_total|inr }}</strong></div>{% endfor %}
+    <hr><div class="row" style="justify-content:space-between"><span>Total (pay on delivery)</span><strong>{{ order.total|inr }}</strong></div>
+    <p class="muted" style="margin:14px 0 0">Delivering to {{ order.ship_name }}, {{ order.ship_address_one_line() }}</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('account.order_detail', number=order.order_number) }}">Track your order</a>
+  <a class="btn btn-outline" href="{{ url_for('main.shop') }}">Keep shopping</a>
+</section>
+{% endblock %}

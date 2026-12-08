@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="jar illustration">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f3f4"/><stop offset="1" stop-color="#f7f1e8"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bdc1c5"/><stop offset=".45" stop-color="#9AA0A6"/><stop offset="1" stop-color="#787c81"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#f3e8d6"/></radialGradient></defs>
+<rect width="400" height="400" fill="url(#bg)"/><ellipse cx="200" cy="338" rx="120" ry="13" fill="#000" opacity=".12"/>
+<circle cx="200" cy="112" r="17" fill="#787c81"/><rect x="118" y="126" width="164" height="28" rx="11" fill="#787c81"/>
+<path d="M126 156h148c14 40 22 80 22 118 0 40-28 62-96 62s-96-22-96-62c0-38 8-78 22-118z" fill="url(#g)"/>
+<ellipse cx="152" cy="250" rx="10" ry="58" fill="#fff" opacity=".2"/><path d="M110 250Q200 272 290 250" stroke="#787c81" stroke-width="5" fill="none" opacity=".4"/></svg>

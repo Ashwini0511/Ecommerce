@@ -1,0 +1,14 @@
+{% extends "seller/_layout.html" %}
+{% from "macros.html" import status, field %}
+{% block title %}Order {{ item.order.order_number }} – {{ site_name }}{% endblock %}
+{% block seller_content %}
+<div class="dash-head"><div><a href="{{ url_for('seller.orders') }}">&larr; Orders</a><h1>{{ item.order.order_number }}</h1></div>{{ status(item.fulfilment_status) }}</div>
+<div class="card"><div class="cart-line" style="border:0;padding:0"><img src="{{ img_url(item.image_path) }}" alt=""><div><h3>{{ item.product_name }}</h3><p class="meta">{{ item.variant_title }} · SKU {{ item.sku }}</p><p style="margin:0">{{ item.quantity }} × {{ item.unit_price|inr }}</p></div><div class="line-total">{{ item.line_total|inr }}</div></div></div>
+<div class="card"><h2>Ship to</h2><p class="muted" style="margin:0">{{ item.order.ship_name }}<br>{{ item.order.ship_address_one_line() }}<br>Phone: {{ item.order.ship_phone }}</p>
+  {% if item.order.customer_note %}<hr><p><strong>Customer note:</strong> {{ item.order.customer_note }}</p>{% endif %}</div>
+{% if form.status.choices %}
+<form class="card" method="post" novalidate><h2>Update status</h2>{{ form.hidden_tag() }}
+  <div class="form-grid">{{ field(form.status) }}<div></div>{{ field(form.courier, hint='Required when marking as shipped.') }}{{ field(form.tracking_number) }}</div>
+  <button class="btn btn-primary" type="submit">Update</button></form>
+{% elif item.tracking_number %}<div class="card"><h2>Shipment</h2><p class="muted" style="margin:0">{{ item.courier }} · {{ item.tracking_number }} · shipped {{ item.shipped_at|dt }}</p></div>{% endif %}
+{% endblock %}

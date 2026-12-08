@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, product_card, pagination, empty %}
+{% block title %}{% if active_category %}{{ active_category.name }}{% elif filters.q %}Search: {{ filters.q }}{% else %}All pottery{% endif %} – {{ site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ url_for('main.home') }}">Home</a> {{ icon('chevron-right', 14) }}
+    {% if active_category and active_category.parent %}<a href="{{ url_for('main.shop', category=active_category.parent.slug) }}">{{ active_category.parent.name }}</a> {{ icon('chevron-right', 14) }}{% endif %}
+    <span>{% if active_category %}{{ active_category.name }}{% else %}Shop{% endif %}</span></nav>
+  <div class="results-bar">
+    <div>
+      <h1>{% if active_category %}{{ active_category.name }}{% elif filters.q %}Results for “{{ filters.q }}”{% else %}All pottery{% endif %}</h1>
+      <p class="muted" style="margin:2px 0 0">{{ page.total }} product{{ '' if page.total == 1 else 's' }}{% if active_category and active_category.description %} · {{ active_category.description }}{% endif %}</p>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-outline btn-sm filter-toggle" aria-expanded="false">{{ icon('filter', 16) }} Filters</button>
+      <label class="sr-only" for="sort">Sort by</label>
+      <select id="sort" name="sort" form="filter-form" class="input select" style="width:auto" data-autosubmit>
+        {% for value, label in sorts %}<option value="{{ value }}" {{ 'selected' if filters.sort == value }}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  {% if chips %}<div class="chips" aria-label="Active filters">{% for label, url in chips %}<a class="chip" href="{{ url }}">{{ label }} {{ icon('x', 12) }}<span class="sr-only">remove filter</span></a>{% endfor %}
+    <a class="chip" href="{{ url_for('main.shop') }}"><strong>Clear all</strong></a></div>{% endif %}
+
+  <div class="shop-layout">
+    <form id="filter-form" class="filters" method="get" action="{{ url_for('main.shop') }}" aria-label="Filter products">
+      {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+      {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+      <div class="filter-group cat-list"><h4>Category</h4>
+        <a href="{{ url_for('main.shop', **({'q': filters.q} if filters.q else {})) }}" class="{{ 'active' if not filters.category }}">All pottery</a>
+        {% for c in nav_categories %}
+          <a href="{{ url_for('main.shop', category=c.slug) }}" class="{{ 'active' if filters.category == c.slug }}">{{ c.name }}</a>
+          {% for ch in c.children if ch.is_active %}<a class="sub {{ 'active' if filters.category == ch.slug }}" href="{{ url_for('main.shop', category=ch.slug) }}">{{ ch.name }}</a>{% endfor %}
+        {% endfor %}
+      </div>
+      <div class="filter-group"><h4>Price (₹)</h4>
+        <div class="price-inputs"><input class="input" type="number" name="min_price" min="0" placeholder="Min" value="{{ filters.min_price if filters.min_price is not none else '' }}" aria-label="Minimum price"><span>–</span>
+        <input class="input" type="number" name="max_price" min="0" placeholder="Max" value="{{ filters.max_price if filters.max_price is not none else '' }}" aria-label="Maximum price"></div></div>
+      {% if facets.materials %}<div class="filter-group"><h4>Material</h4>
+        {% for t in facets.materials %}<label class="filter-option"><input type="checkbox" name="material" value="{{ t.slug }}" {{ 'checked' if t.slug in filters.material }}> {{ t.name }}</label>{% endfor %}</div>{% endif %}
+      {% if facets.colours %}<div class="filter-group"><h4>Colour</h4>
+        {% for t in facets.colours %}<label class="filter-option"><input type="checkbox" name="colour" value="{{ t.slug }}" {{ 'checked' if t.slug in filters.colour }}> <span class="swatch" style="background:{{ t.hex or '#ccc' }}"></span> {{ t.name }}</label>{% endfor %}</div>{% endif %}
+      <div class="filter-group"><h4>Made</h4>
+        <label class="filter-option"><input type="radio" name="type" value="" {{ 'checked' if not filters.type }}> Any</label>
+        <label class="filter-option"><input type="radio" name="type" value="handmade" {{ 'checked' if filters.type == 'handmade' }}> Handmade</label>
+        <label class="filter-option"><input type="radio" name="type" value="machine_made" {{ 'checked' if filters.type == 'machine_made' }}> Machine-made</label></div>
+      <div class="filter-group"><label class="filter-option"><input type="checkbox" name="in_stock" value="1" {{ 'checked' if filters.in_stock }}> In stock only</label></div>
+      <button class="btn btn-primary btn-block" type="submit">Apply filters</button>
+    </form>
+
+    <div>
+      {% if page.items %}
+        <div class="product-grid">{% for p in page.items %}{{ product_card(p) }}{% endfor %}</div>
+        {{ pagination(page, 'main.shop', base_args) }}
+      {% else %}
+        {% call empty('No pottery matches your filters', 'Try removing a filter or searching for something else.', 'search') %}
+          <a class="btn btn-primary" href="{{ url_for('main.shop') }}">Clear filters</a>
+        {% endcall %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

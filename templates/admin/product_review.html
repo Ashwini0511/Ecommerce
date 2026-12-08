@@ -1,0 +1,23 @@
+{% extends "admin/_layout.html" %}
+{% from "macros.html" import status, csrf, icon %}
+{% block title %}Review {{ product.name }} – {{ site_name }}{% endblock %}
+{% block admin_content %}
+<div class="dash-head"><div><a href="{{ url_for('admin.products') }}">&larr; Products</a><h1>{{ product.name }}</h1></div>{{ status(product.status) }}</div>
+<div class="card"><div class="image-grid">{% for im in product.images %}<div class="image-tile"><img src="{{ img_url(im.path) }}" alt="{{ im.alt_text or '' }}"></div>{% else %}<p class="muted">No photos.</p>{% endfor %}</div></div>
+<div class="card"><h2>Details</h2><dl class="kv">
+  <dt>Seller</dt><dd>{{ product.seller.store_name }} ({{ product.seller.status|status_label }})</dd><dt>Category</dt><dd>{{ product.category.path }}</dd>
+  <dt>Material</dt><dd>{{ product.material.name if product.material else '—' }}</dd><dt>Technique</dt><dd>{{ product.technique.name if product.technique else '—' }}</dd>
+  <dt>Made</dt><dd>{{ product.manufacturing_type|replace('_',' ')|capitalize }}</dd><dt>Customisable</dt><dd>{{ 'Yes' if product.is_customisable else 'No' }}</dd>
+  <dt>Description</dt><dd class="prose">{{ product.description }}</dd></dl></div>
+<div class="card"><h2>Options</h2><div class="table-wrap"><table class="table"><thead><tr><th>Option</th><th>SKU</th><th class="num">Price</th><th class="num">Stock</th></tr></thead><tbody>
+{% for v in product.variants %}<tr><td>{{ v.title }}</td><td>{{ v.sku }}</td><td class="num">{{ v.price|inr }}</td><td class="num">{{ v.stock_qty if v.track_inventory else 'made to order' }}</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><h2>Decision</h2>
+  {% if product.rejection_reason %}<p class="alert alert-danger">Previous rejection: {{ product.rejection_reason }}</p>{% endif %}
+  <div class="row">
+    {% if product.status != 'approved' %}<form method="post" action="{{ url_for('admin.product_action', product_id=product.id, action='approve') }}">{{ csrf() }}<button class="btn btn-primary" type="submit">{{ icon('check', 16) }} Approve &amp; publish</button></form>{% endif %}
+    {% if product.status == 'approved' %}<form method="post" action="{{ url_for('admin.product_action', product_id=product.id, action='feature') }}">{{ csrf() }}<button class="btn btn-outline" type="submit">{{ 'Remove from featured' if product.is_featured else 'Feature on home page' }}</button></form>{% endif %}
+  </div>
+  <form method="post" action="{{ url_for('admin.product_action', product_id=product.id, action='reject') }}" style="margin-top:18px">{{ csrf() }}
+    <div class="field"><label for="reason">Reject with reason (shared with the seller)</label><textarea class="input textarea" id="reason" name="reason" rows="3" minlength="5" required></textarea></div>
+    <button class="btn btn-danger" type="submit">Reject</button></form></div>
+{% endblock %}

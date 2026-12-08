@@ -1,0 +1,15 @@
+{% extends "admin/_layout.html" %}
+{% from "macros.html" import icon, csrf %}
+{% block title %}Categories – {{ site_name }}{% endblock %}
+{% block admin_content %}
+<div class="dash-head"><h1>Categories</h1><a class="btn btn-primary" href="{{ url_for('admin.category_form') }}">{{ icon('plus', 16) }} New category</a></div>
+<div class="card" style="padding:0">
+{% macro row(c, child=False) %}
+  <div class="tree-row {{ 'child' if child }}"><span class="name">{{ c.name }} {% if not c.is_active %}<span class="badge badge-muted">Inactive</span>{% endif %}</span>
+    <span class="muted">{{ counts.get(c.id, 0) }} product{{ '' if counts.get(c.id, 0) == 1 else 's' }}</span>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('admin.category_form', category_id=c.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('admin.category_delete', category_id=c.id) }}" data-confirm="Delete this category?">{{ csrf() }}<button class="btn btn-ghost btn-sm" type="submit" style="color:var(--danger)">Delete</button></form></div>
+{% endmacro %}
+{% for c in tops %}{{ row(c) }}{% for ch in c.children %}{{ row(ch, True) }}{% endfor %}{% else %}<p class="muted" style="padding:20px">No categories yet.</p>{% endfor %}
+</div>
+{% endblock %}

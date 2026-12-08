@@ -1,0 +1,12 @@
+{% extends "account/_layout.html" %}
+{% from "macros.html" import status, empty, pagination %}
+{% block title %}My orders – {{ site_name }}{% endblock %}
+{% block account_content %}
+<div class="dash-head"><h1>My orders</h1></div>
+{% if page.items %}
+<div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Placed</th><th>Items</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>
+  {% for o in page.items %}<tr><td><a href="{{ url_for('account.order_detail', number=o.order_number) }}"><strong>{{ o.order_number }}</strong></a></td><td>{{ o.created_at|dt }}</td><td>{{ o.items|length }}</td><td>{{ status(o.status) }}</td><td class="num">{{ o.total|inr }}</td></tr>{% endfor %}
+</tbody></table></div>
+{{ pagination(page, 'account.orders') }}
+{% else %}{{ empty('No orders yet', 'Find something you love in the shop.') }}{% endif %}
+{% endblock %}

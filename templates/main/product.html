@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, product_card, csrf %}
+{% block title %}{{ product.name }} – {{ site_name }}{% endblock %}
+{% block meta_description %}{{ (product.description or '')[:150] }}{% endblock %}
+{% block content %}
+{% if preview %}<div class="preview-banner">Preview — this product is <strong>{{ product.status }}</strong> and is not visible to shoppers yet.</div>{% endif %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ url_for('main.home') }}">Home</a> {{ icon('chevron-right', 14) }}
+    {% if product.category.parent %}<a href="{{ url_for('main.shop', category=product.category.parent.slug) }}">{{ product.category.parent.name }}</a> {{ icon('chevron-right', 14) }}{% endif %}
+    <a href="{{ url_for('main.shop', category=product.category.slug) }}">{{ product.category.name }}</a> {{ icon('chevron-right', 14) }} <span>{{ product.name }}</span></nav>
+
+  {% set first = variants|first %}
+  <div class="product-layout">
+    <div>
+      {% set imgs = product.images %}
+      <div class="gallery-main"><img id="gallery-main-img" src="{{ img_url(imgs[0].path if imgs else None) }}" alt="{{ imgs[0].alt_text if imgs and imgs[0].alt_text else product.name }}" width="800" height="800"></div>
+      {% if imgs|length > 1 %}<div class="thumbs">{% for im in imgs %}<button type="button" class="thumb {{ 'is-active' if loop.first }}" data-src="{{ img_url(im.path) }}" data-alt="{{ im.alt_text or product.name }}" aria-label="Show photo {{ loop.index }}"><img src="{{ img_url(im.path) }}" alt="" loading="lazy"></button>{% endfor %}</div>{% endif %}
+    </div>
+
+    <div class="product-info">
+      <span class="eyebrow">{{ product.category.name }}</span>
+      <h1>{{ product.name }}</h1>
+      <p class="by-seller">by <strong>{{ product.seller.store_name }}</strong>{% if product.seller.city %} · {{ product.seller.city }}{% endif %}
+        · <span class="badge">{{ 'Handmade' if product.manufacturing_type == 'handmade' else ('Machine-made' if product.manufacturing_type == 'machine_made' else 'Handmade + machine') }}</span></p>
+
+      {% if first %}
+      <p class="big-price"><span id="vp-price">{{ first.price|inr }}</span> <s class="price-old" id="vp-old" {{ 'hidden' if not first.compare_at_price }}>{{ first.compare_at_price|inr if first.compare_at_price }}</s></p>
+      <p class="stock-note {{ 'out-stock' if not first.in_stock else ('low-stock' if first.is_low_stock else 'in-stock') }}" id="vp-stock">{{ 'Out of stock' if not first.in_stock else ('Only %d left' % first.stock_qty if first.is_low_stock else 'In stock') }}</p>
+
+      {% if variants|length > 1 %}
+        <span class="option-label" id="variant-label">Choose an option</span>
+        <div class="variant-options" role="radiogroup" aria-labelledby="variant-label">
+          {% for v in variants %}<label class="variant-chip"><input type="radio" name="variant_choice" value="{{ v.id }}" {{ 'checked' if loop.first }} {{ 'disabled' if not v.in_stock }}><span>{{ v.title }}</span></label>{% endfor %}
+        </div>
+      {% else %}
+        <input type="radio" name="variant_choice" value="{{ first.id }}" checked hidden>
+      {% endif %}
+
+      <form class="buy-row" action="{{ url_for('cart.add') }}" method="post">
+        {{ csrf() }}<input type="hidden" name="variant_id" class="variant-id-input" value="{{ first.id }}"><input type="hidden" name="next" value="{{ request.path }}">
+        <div class="qty"><button type="button" data-step="-1" aria-label="Decrease quantity">&minus;</button><input id="qty-input" name="qty" type="number" value="1" min="1" max="{{ first.max_orderable }}" aria-label="Quantity"><button type="button" data-step="1" aria-label="Increase quantity">+</button></div>
+        <button id="btn-add" class="btn btn-primary btn-lg" type="submit" {{ 'disabled' if not first.in_stock }}>{{ icon('cart', 18) }} Add to cart</button>
+        <button id="btn-buy" class="btn btn-dark btn-lg" type="submit" name="buy_now" value="1" {{ 'disabled' if not first.in_stock }}>Buy now</button>
+      </form>
+      {% if product.is_customisable %}<p class="muted" style="font-size:.9rem">{{ icon('edit', 14) }} This product can be customised — add your request in the note to the seller at checkout.</p>{% endif %}
+      {% else %}
+        <p class="alert alert-warning">This product has no available options yet.</p>
+      {% endif %}
+
+      <dl class="spec-list">
+        {% if product.material %}<div><dt>Material</dt><dd>{{ product.material.name }}</dd></div>{% endif %}
+        {% if product.technique %}<div><dt>Technique</dt><dd>{{ product.technique.name }}</dd></div>{% endif %}
+        {% if first and first.finish %}<div><dt>Finish</dt><dd>{{ first.finish.name }}</dd></div>{% endif %}
+        <div data-row {{ 'hidden' if not (first and first.colour) }}><dt>Colour</dt><dd>{{ first.colour.name if first and first.colour }}</dd></div>
+        <div data-row {{ 'hidden' if not (first and first.display_dimensions) }}><dt>Dimensions (H × W × D)</dt><dd id="vp-dims">{{ first.display_dimensions if first }}</dd></div>
+        <div data-row {{ 'hidden' if not (first and first.display_weight) }}><dt>Weight</dt><dd id="vp-weight">{{ first.display_weight if first }}</dd></div>
+        {% if first %}<div data-row><dt>SKU</dt><dd id="vp-sku">{{ first.sku }}</dd></div>{% endif %}
+      </dl>
+    </div>
+  </div>
+
+  <section class="section-tight" style="padding-top:0">
+    <h2>About this piece</h2>
+    <p class="prose" style="max-width:760px">{{ product.description }}</p>
+  </section>
+
+  {% if related %}
+  <section class="section-tight"><div class="section-head"><h2>You may also like</h2></div>
+    <div class="product-grid">{% for p in related %}{{ product_card(p) }}{% endfor %}</div></section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script type="application/json" id="variant-data">{{ variant_data|tojson }}</script>{% endblock %}

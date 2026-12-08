@@ -1,0 +1,18 @@
+{% extends "seller/_layout.html" %}
+{% from "macros.html" import icon, status, pagination, empty %}
+{% block title %}Products – {{ site_name }}{% endblock %}
+{% block seller_content %}
+<div class="dash-head"><h1>Products</h1><a class="btn btn-primary" href="{{ url_for('seller.product_new') }}">{{ icon('plus', 16) }} New product</a></div>
+<div class="tabs"><a class="tab {{ "is-active" if not status }}" href="{{ url_for('seller.products') }}">All</a>
+{% for s in statuses %}<a class="tab {{ 'is-active' if status == s }}" href="{{ url_for('seller.products', status=s) }}">{{ s|status_label }}</a>{% endfor %}</div>
+{% if page.items %}
+<div class="table-wrap"><table class="table"><thead><tr><th>Product</th><th>Status</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>
+{% for p in page.items %}{% set im = p.primary_image %}
+<tr><td><div class="thumb-cell"><img src="{{ img_url(im.path if im else None) }}" alt=""><div><strong>{{ p.name }}</strong><br><span class="muted">{{ p.category.name }} · {{ p.variants|length }} variant{{ '' if p.variants|length == 1 else 's' }}</span></div></div></td>
+<td>{{ status(p.status) }}{% if p.status == 'rejected' %}<br><span class="muted" style="font-size:.8rem">{{ p.rejection_reason }}</span>{% endif %}</td>
+<td>{% if p.min_price is not none %}{{ p.min_price|inr }}{% if p.has_price_range %} – {{ p.max_price|inr }}{% endif %}{% else %}–{% endif %}</td>
+<td>{{ p.active_variants|sum(attribute='stock_qty') }}</td><td class="num"><a class="btn btn-outline btn-sm" href="{{ url_for('seller.product_edit', product_id=p.id) }}">{{ icon('edit', 14) }} Manage</a></td></tr>
+{% endfor %}</tbody></table></div>
+{{ pagination(page, 'seller.products', {'status': status} if status else {}) }}
+{% else %}{{ empty('No products here yet', 'Create your first product and submit it for approval.') }}{% endif %}
+{% endblock %}

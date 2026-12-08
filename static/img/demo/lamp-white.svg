@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="lamp illustration">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfcfa"/><stop offset="1" stop-color="#f7f1e8"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4eee4"/><stop offset=".45" stop-color="#EFE6D6"/><stop offset="1" stop-color="#bab3a6"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#f3e8d6"/></radialGradient></defs>
+<rect width="400" height="400" fill="url(#bg)"/><ellipse cx="200" cy="338" rx="120" ry="13" fill="#000" opacity=".12"/>
+<path d="M120 80h160l32 124H88z" fill="#f3e8d6"/><path d="M120 80h160l32 124H88z" fill="url(#glow)"/>
+<rect x="188" y="204" width="24" height="26" fill="#bab3a6"/>
+<path d="M162 230h76c10 20 30 40 30 72 0 24-22 34-68 34s-68-10-68-34c0-32 20-52 30-72z" fill="url(#g)"/>
+<ellipse cx="170" cy="290" rx="9" ry="38" fill="#fff" opacity=".2"/></svg>
