@@ -82,7 +82,7 @@ def build_config(name=None) -> dict:
         "ENV_NAME": env,
         "TESTING": testing,
         "DEBUG": _bool("DEBUG", default=(env == "development")),
-        "SITE_NAME": _env("SITE_NAME", "Mitti Marketplace"),
+        "SITE_NAME": _env("SITE_NAME", "MatiKala"),
         "SUPPORT_EMAIL": _env("SUPPORT_EMAIL", "support@example.com"),
         "SQLALCHEMY_TRACK_MODIFICATIONS": False,
         "UPLOAD_FOLDER": str(upload),
